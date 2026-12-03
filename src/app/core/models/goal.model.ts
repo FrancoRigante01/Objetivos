@@ -74,3 +74,17 @@ export interface ReminderDraft {
   title: string;
   remindAt: string;
 }
+
+export interface DayItem {
+  id: string;
+  title: string;
+  date: string;
+  time: string | null;
+  done: boolean;
+  createdAt: string;
+}
+
+export interface DayItemDraft {
+  title: string;
+  time: string | null;
+}

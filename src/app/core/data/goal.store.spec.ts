@@ -164,7 +164,8 @@ describe('GoalStore', () => {
     const imported = {
       lists: [{ id: 'x1', name: 'Importada', createdAt: '2026-01-01T00:00:00.000Z' }],
       goals: [],
-      reminders: []
+      reminders: [],
+      dayItems: []
     };
 
     store.replaceAll(imported);
@@ -249,9 +250,22 @@ describe('GoalStore', () => {
   });
 
   it('crea una lista por defecto si la importación no trae ninguna', () => {
-    store.replaceAll({ lists: [], goals: [], reminders: [] });
+    store.replaceAll({ lists: [], goals: [], reminders: [], dayItems: [] });
 
     expect(store.lists().map(list => list.name)).toEqual(['Personal']);
+  });
+
+  it('añade eventos a "Mi día" con la fecha indicada, los completa y elimina', () => {
+    const item = store.addDayItem({ title: '  Reunión con Ana  ', time: '10:30' }, '2026-03-10');
+    expect(item).toMatchObject({ title: 'Reunión con Ana', date: '2026-03-10', time: '10:30', done: false });
+    expect(repository.data.dayItems).toEqual([item]);
+
+    store.toggleDayItemDone(item.id);
+    expect(store.dayItems()[0].done).toBe(true);
+
+    store.removeDayItem(item.id);
+    expect(store.dayItems()).toEqual([]);
+    expect(repository.data.dayItems).toEqual([]);
   });
 
   it('añade, edita, completa y elimina recordatorios y los persiste', () => {
@@ -274,7 +288,7 @@ describe('GoalStore', () => {
   it('elimina los recordatorios al reemplazar los datos sin ellos', () => {
     store.addReminder({ title: 'Antiguo', remindAt: '2026-03-10T18:00' });
 
-    store.replaceAll({ lists: [], goals: [], reminders: [] });
+    store.replaceAll({ lists: [], goals: [], reminders: [], dayItems: [] });
 
     expect(store.reminders()).toEqual([]);
   });

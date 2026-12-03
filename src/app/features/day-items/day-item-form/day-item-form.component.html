@@ -1,0 +1,39 @@
+<form
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  class="space-y-4 rounded-xl bg-white dark:bg-slate-900 p-4 shadow-sm ring-1 ring-slate-200 dark:ring-slate-800"
+  novalidate
+>
+  <div>
+    <label for="day-item-title" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Título</label>
+    <input
+      id="day-item-title"
+      type="text"
+      formControlName="title"
+      placeholder="Reunión, cita, algo que hacer hoy…"
+      class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+    />
+    @if (form.controls.title.touched && form.controls.title.invalid) {
+      <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ titleError() }}</p>
+    }
+  </div>
+
+  <div>
+    <label for="day-item-time" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Hora (opcional)</label>
+    <input
+      id="day-item-time"
+      type="time"
+      formControlName="time"
+      class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+    />
+  </div>
+
+  <div class="flex justify-end gap-2">
+    <button type="button" (click)="cancelled.emit()" class="rounded-lg px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+      Cancelar
+    </button>
+    <button type="submit" class="rounded-lg bg-slate-900 dark:bg-slate-100 dark:text-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:hover:bg-slate-300">
+      Guardar
+    </button>
+  </div>
+</form>

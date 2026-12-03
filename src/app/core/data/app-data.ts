@@ -1,6 +1,6 @@
-import { Goal, GoalKind, GoalList, Priority, Reminder, RoutineState, Subtask } from '../models/goal.model';
+import { DayItem, Goal, GoalKind, GoalList, Priority, Reminder, RoutineState, Subtask } from '../models/goal.model';
 
-export const APP_DATA_VERSION = 5;
+export const APP_DATA_VERSION = 6;
 
 type LegacyGoal = Omit<Goal, 'kind' | 'routine'>;
 
@@ -11,6 +11,7 @@ export interface AppData {
   lists: GoalList[];
   goals: Goal[];
   reminders: Reminder[];
+  dayItems: DayItem[];
 }
 
 const INVALID_BACKUP_MESSAGE = 'El archivo no es una copia válida de Objetivos.';
@@ -57,6 +58,13 @@ interface AppDataV4 {
   reminders: Reminder[];
 }
 
+interface AppDataV5 {
+  version: 5;
+  lists: GoalList[];
+  goals: Goal[];
+  reminders: Reminder[];
+}
+
 export function serializeAppData(data: AppData): string {
   return JSON.stringify(data, null, 2);
 }
@@ -76,13 +84,15 @@ export function parseAppData(text: string): AppData {
 function upgradeToCurrent(raw: Record<string, unknown>): unknown {
   switch (raw['version']) {
     case 1:
-      return migrateV4ToV5(migrateV3ToV4(migrateV2ToV3(migrateV1ToV2(raw as unknown as AppDataV1))));
+      return migrateV5ToV6(migrateV4ToV5(migrateV3ToV4(migrateV2ToV3(migrateV1ToV2(raw as unknown as AppDataV1)))));
     case 2:
-      return migrateV4ToV5(migrateV3ToV4(migrateV2ToV3(raw as unknown as AppDataV2)));
+      return migrateV5ToV6(migrateV4ToV5(migrateV3ToV4(migrateV2ToV3(raw as unknown as AppDataV2))));
     case 3:
-      return migrateV4ToV5(migrateV3ToV4(raw as unknown as AppDataV3));
+      return migrateV5ToV6(migrateV4ToV5(migrateV3ToV4(raw as unknown as AppDataV3)));
     case 4:
-      return migrateV4ToV5(raw as unknown as AppDataV4);
+      return migrateV5ToV6(migrateV4ToV5(raw as unknown as AppDataV4));
+    case 5:
+      return migrateV5ToV6(raw as unknown as AppDataV5);
     default:
       return raw;
   }
@@ -114,13 +124,17 @@ function migrateV3ToV4(data: AppDataV3): AppDataV4 {
   return { version: 4, lists: data.lists, goals: data.goals, reminders: [] };
 }
 
-function migrateV4ToV5(data: AppDataV4): AppData {
+function migrateV4ToV5(data: AppDataV4): AppDataV5 {
   return {
-    version: APP_DATA_VERSION,
+    version: 5,
     lists: data.lists,
     goals: data.goals.map(goal => ({ ...goal, kind: 'one-off' as const, routine: null })),
     reminders: data.reminders
   };
+}
+
+function migrateV5ToV6(data: AppDataV5): AppData {
+  return { version: APP_DATA_VERSION, lists: data.lists, goals: data.goals, reminders: data.reminders, dayItems: [] };
 }
 
 function subtaskV2ToV3(subtask: SubtaskV2): Subtask {
@@ -139,17 +153,20 @@ function validateAppData(value: unknown): AppData {
   const lists = value['lists'];
   const goals = value['goals'];
   const reminders = value['reminders'];
+  const dayItems = value['dayItems'];
   if (
     !Array.isArray(lists) ||
     !lists.every(isGoalList) ||
     !Array.isArray(goals) ||
     !goals.every(isGoal) ||
     !Array.isArray(reminders) ||
-    !reminders.every(isReminder)
+    !reminders.every(isReminder) ||
+    !Array.isArray(dayItems) ||
+    !dayItems.every(isDayItem)
   ) {
     throw new Error(INVALID_BACKUP_MESSAGE);
   }
-  return { version: APP_DATA_VERSION, lists, goals, reminders };
+  return { version: APP_DATA_VERSION, lists, goals, reminders, dayItems };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -195,6 +212,18 @@ function isReminder(value: unknown): value is Reminder {
     isString(value['id']) &&
     isString(value['title']) &&
     isString(value['remindAt']) &&
+    typeof value['done'] === 'boolean' &&
+    isString(value['createdAt'])
+  );
+}
+
+function isDayItem(value: unknown): value is DayItem {
+  return (
+    isRecord(value) &&
+    isString(value['id']) &&
+    isString(value['title']) &&
+    isString(value['date']) &&
+    isNullableString(value['time']) &&
     typeof value['done'] === 'boolean' &&
     isString(value['createdAt'])
   );

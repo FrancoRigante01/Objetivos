@@ -3,7 +3,17 @@ import { Router } from '@angular/router';
 
 import { ClockService } from '../../../core/clock/clock.service';
 import { GoalStore } from '../../../core/data/goal.store';
-import { Goal, GoalDraft, GoalKind, KIND_LABELS, PRIORITY_LABELS, Priority, Subtask } from '../../../core/models/goal.model';
+import {
+  DayItem,
+  DayItemDraft,
+  Goal,
+  GoalDraft,
+  GoalKind,
+  KIND_LABELS,
+  PRIORITY_LABELS,
+  Priority,
+  Subtask
+} from '../../../core/models/goal.model';
 import {
   applyGoalFilters,
   DEFAULT_GOAL_FILTERS,
@@ -14,6 +24,7 @@ import {
   SORT_LABELS
 } from '../../../core/utils/goal-filters';
 import { getGoalProgress } from '../../../core/utils/goal-progress';
+import { countPendingDayItems, getDayItems } from '../../../core/utils/day-items';
 import {
   filterBySmartList,
   getMyDaySubtasks,
@@ -21,6 +32,7 @@ import {
   SMART_LISTS,
   SmartListKey
 } from '../../../core/utils/smart-lists';
+import { DayItemFormComponent } from '../../day-items/day-item-form/day-item-form.component';
 import { GoalFormComponent } from '../../goals/goal-form/goal-form.component';
 import { GoalRoutineComponent } from '../../goals/goal-routine/goal-routine.component';
 import { GoalSubtasksComponent } from '../../goals/goal-subtasks/goal-subtasks.component';
@@ -28,7 +40,7 @@ import { ListNameFormComponent } from '../../lists/list-name-form/list-name-form
 
 @Component({
   selector: 'app-task-view',
-  imports: [GoalFormComponent, GoalSubtasksComponent, GoalRoutineComponent, ListNameFormComponent],
+  imports: [GoalFormComponent, GoalSubtasksComponent, GoalRoutineComponent, ListNameFormComponent, DayItemFormComponent],
   templateUrl: './task-view.component.html'
 })
 export class TaskViewComponent {
@@ -73,6 +85,7 @@ export class TaskViewComponent {
   protected readonly filtersActive = computed(() => hasActiveGoalFilters(this.filters()));
 
   protected readonly creating = signal(false);
+  protected readonly creatingDayItem = signal(false);
   protected readonly editingGoalId = signal<string | null>(null);
   protected readonly renaming = signal(false);
 
@@ -116,10 +129,15 @@ export class TaskViewComponent {
     this.smartList() === 'myDay' ? getMyDaySubtasks(this.store.goals(), this.today()) : []
   );
 
+  protected readonly dayItems = computed<DayItem[]>(() =>
+    this.smartList() === 'myDay' ? getDayItems(this.store.dayItems(), this.today()) : []
+  );
+
   protected readonly pendingCount = computed(
     () =>
       this.viewGoals().filter(goal => !goal.completed).length +
-      this.mySubtasks().filter(entry => !this.isDoneToday(entry.subtask)).length
+      this.mySubtasks().filter(entry => !this.isDoneToday(entry.subtask)).length +
+      (this.smartList() === 'myDay' ? countPendingDayItems(this.store.dayItems(), this.today()) : 0)
   );
 
   protected progress(goal: Goal): number {
@@ -156,6 +174,25 @@ export class TaskViewComponent {
   protected startCreate(): void {
     this.editingGoalId.set(null);
     this.creating.set(true);
+  }
+
+  protected startCreateDayItem(): void {
+    this.creatingDayItem.set(true);
+  }
+
+  protected cancelDayItemForm(): void {
+    this.creatingDayItem.set(false);
+  }
+
+  protected createDayItem(draft: DayItemDraft): void {
+    this.store.addDayItem(draft, this.today());
+    this.creatingDayItem.set(false);
+  }
+
+  protected deleteDayItem(item: DayItem): void {
+    if (window.confirm(`¿Eliminar "${item.title}"?`)) {
+      this.store.removeDayItem(item.id);
+    }
   }
 
   protected startEdit(goal: Goal): void {

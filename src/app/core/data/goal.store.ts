@@ -1,6 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 
 import {
+  DayItem,
+  DayItemDraft,
   Goal,
   GoalDraft,
   GoalList,
@@ -28,16 +30,19 @@ export class GoalStore {
   private readonly listsState = signal<GoalList[]>([]);
   private readonly goalsState = signal<Goal[]>([]);
   private readonly remindersState = signal<Reminder[]>([]);
+  private readonly dayItemsState = signal<DayItem[]>([]);
 
   readonly lists = this.listsState.asReadonly();
   readonly goals = this.goalsState.asReadonly();
   readonly reminders = this.remindersState.asReadonly();
+  readonly dayItems = this.dayItemsState.asReadonly();
 
   constructor() {
     const data = this.repository.load();
     this.listsState.set(data.lists);
     this.goalsState.set(data.goals);
     this.remindersState.set(data.reminders);
+    this.dayItemsState.set(data.dayItems);
 
     if (this.listsState().length === 0) {
       this.listsState.set([this.createList(DEFAULT_LIST_NAME)]);
@@ -237,10 +242,35 @@ export class GoalStore {
     this.persist();
   }
 
-  replaceAll(data: { lists: GoalList[]; goals: Goal[]; reminders: Reminder[] }): void {
+  addDayItem(draft: DayItemDraft, today: string = todayIso()): DayItem {
+    const item: DayItem = {
+      id: crypto.randomUUID(),
+      title: draft.title.trim(),
+      date: today,
+      time: draft.time,
+      done: false,
+      createdAt: new Date().toISOString()
+    };
+    this.dayItemsState.update(items => [...items, item]);
+    this.persist();
+    return item;
+  }
+
+  toggleDayItemDone(id: string): void {
+    this.dayItemsState.update(items => items.map(item => (item.id === id ? { ...item, done: !item.done } : item)));
+    this.persist();
+  }
+
+  removeDayItem(id: string): void {
+    this.dayItemsState.update(items => items.filter(item => item.id !== id));
+    this.persist();
+  }
+
+  replaceAll(data: { lists: GoalList[]; goals: Goal[]; reminders: Reminder[]; dayItems: DayItem[] }): void {
     this.listsState.set(data.lists);
     this.goalsState.set(data.goals);
     this.remindersState.set(data.reminders);
+    this.dayItemsState.set(data.dayItems);
     if (data.lists.length === 0) {
       this.listsState.set([this.createList(DEFAULT_LIST_NAME)]);
     }
@@ -265,7 +295,8 @@ export class GoalStore {
       version: APP_DATA_VERSION,
       lists: this.listsState(),
       goals: this.goalsState(),
-      reminders: this.remindersState()
+      reminders: this.remindersState(),
+      dayItems: this.dayItemsState()
     });
   }
 }

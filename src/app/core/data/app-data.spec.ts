@@ -39,12 +39,41 @@ const DATA: AppData = {
   ],
   reminders: [
     { id: 'r1', title: 'Renovar seguro', remindAt: '2026-06-01T09:30', done: false, createdAt: '2026-01-01T00:00:00.000Z' }
-  ]
+  ],
+  dayItems: []
 };
 
 describe('app-data', () => {
   it('recupera exactamente los datos exportados, incluidas las subtareas anidadas y los recordatorios', () => {
     expect(parseAppData(serializeAppData(DATA))).toEqual(DATA);
+  });
+
+  it('recupera los elementos de "Mi día" con y sin hora', () => {
+    const withItems = {
+      ...DATA,
+      dayItems: [
+        { id: 'd1', title: 'Reunión con Ana', date: '2026-06-01', time: '10:30', done: false, createdAt: '2026-06-01T08:00:00.000Z' },
+        { id: 'd2', title: 'Llamar al banco', date: '2026-06-01', time: null, done: true, createdAt: '2026-06-01T08:05:00.000Z' }
+      ]
+    };
+
+    expect(parseAppData(serializeAppData(withItems))).toEqual(withItems);
+  });
+
+  it('rechaza elementos de "Mi día" con campos inválidos', () => {
+    const broken = {
+      ...DATA,
+      dayItems: [{ id: 'd1', title: 'Reunión', date: '2026-06-01', time: 1030, done: false, createdAt: '2026-06-01T08:00:00.000Z' }]
+    };
+    expect(() => parseAppData(JSON.stringify(broken))).toThrowError(INVALID);
+  });
+
+  it('migra copias de la versión 5 añadiendo elementos de "Mi día" vacíos', () => {
+    const legacy = { version: 5, lists: DATA.lists, goals: DATA.goals, reminders: DATA.reminders };
+
+    const data = parseAppData(JSON.stringify(legacy));
+
+    expect(data).toEqual({ ...DATA, dayItems: [] });
   });
 
   it('rechaza recordatorios con campos inválidos', () => {
@@ -58,7 +87,7 @@ describe('app-data', () => {
 
     const data = parseAppData(JSON.stringify(legacy));
 
-    expect(data).toEqual({ version: APP_DATA_VERSION, lists: DATA.lists, goals: DATA.goals, reminders: [] });
+    expect(data).toEqual({ version: APP_DATA_VERSION, lists: DATA.lists, goals: DATA.goals, reminders: [], dayItems: [] });
   });
 
   it('migra copias de la versión 4 marcando los objetivos existentes como puntuales', () => {

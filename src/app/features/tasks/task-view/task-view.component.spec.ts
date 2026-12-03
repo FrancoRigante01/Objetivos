@@ -125,6 +125,37 @@ describe('TaskViewComponent', () => {
     expect(element.querySelector('#goal-title')).toBeNull();
   });
 
+  it('añade un evento a "Mi día" desde el formulario', () => {
+    fixture.componentRef.setInput('smartList', 'myDay');
+    fixture.detectChanges();
+
+    findButton('Nuevo evento')?.click();
+    fixture.detectChanges();
+    setInputValue('#day-item-title', 'Reunión con Ana');
+    setInputValue('#day-item-time', '10:30');
+    element.querySelector('form')?.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    expect(repository.data.dayItems.map(item => item.title)).toEqual(['Reunión con Ana']);
+    expect(element.textContent).toContain('Reunión con Ana');
+    expect(element.textContent).toContain('10:30');
+    expect(element.querySelector('#day-item-title')).toBeNull();
+    expect(fixture.componentInstance['pendingCount']()).toBe(2);
+  });
+
+  it('marca un evento de "Mi día" como hecho sin tocar los objetivos', () => {
+    TestBed.inject(GoalStore).addDayItem({ title: 'Llamar al banco', time: null }, todayIso());
+    fixture.componentRef.setInput('smartList', 'myDay');
+    fixture.detectChanges();
+
+    element.querySelector<HTMLInputElement>('input[aria-label="Hecho: Llamar al banco"]')?.click();
+    fixture.detectChanges();
+
+    expect(repository.data.dayItems[0].done).toBe(true);
+    expect(repository.data.goals.find(goal => goal.id === 'g1')?.completed).toBe(false);
+    expect(fixture.componentInstance['pendingCount']()).toBe(1);
+  });
+
   it('elimina un objetivo tras confirmar', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     fixture.componentRef.setInput('smartList', 'myDay');

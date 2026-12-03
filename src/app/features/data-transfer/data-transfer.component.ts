@@ -25,7 +25,8 @@ export class DataTransferComponent {
       version: APP_DATA_VERSION,
       lists: [...this.store.lists()],
       goals: [...this.store.goals()],
-      reminders: [...this.store.reminders()]
+      reminders: [...this.store.reminders()],
+      dayItems: [...this.store.dayItems()]
     });
     downloadTextFile(`objetivos-${todayIso()}.json`, json);
     this.status.set({ type: 'success', text: 'Copia exportada.' });
