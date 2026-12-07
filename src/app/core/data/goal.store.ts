@@ -201,6 +201,31 @@ export class GoalStore {
     }));
   }
 
+  toggleSubtaskRoutine(goalId: string, subtaskId: string): void {
+    this.updateGoalById(goalId, goal => ({
+      ...goal,
+      subtasks: updateSubtaskInTree(goal.subtasks, subtaskId, subtask =>
+        subtask.routine
+          ? { ...subtask, routine: null }
+          : { ...subtask, routine: createRoutineState(), done: false }
+      )
+    }));
+  }
+
+  addSubtaskRoutineCount(goalId: string, subtaskId: string, now: Date = new Date()): void {
+    this.updateActiveSubtaskRoutine(goalId, subtaskId, (subtask, routine) => {
+      const updated = addRoutineCount(routine, now.toISOString());
+      return { ...subtask, routine: updated, done: updated.count >= ROUTINE_TARGET_DAYS };
+    });
+  }
+
+  restartSubtaskRoutine(goalId: string, subtaskId: string): void {
+    this.updateActiveSubtaskRoutine(goalId, subtaskId, (subtask, routine) => ({
+      ...subtask,
+      routine: restartRoutine(routine)
+    }));
+  }
+
   removeSubtask(goalId: string, subtaskId: string): void {
     this.updateGoalById(goalId, goal => ({
       ...goal,
@@ -288,6 +313,19 @@ export class GoalStore {
 
   private updateActiveRoutine(id: string, update: (goal: Goal, routine: RoutineState) => Goal): void {
     this.updateGoalById(id, goal => (goal.routine && !goal.completed ? update(goal, goal.routine) : goal));
+  }
+
+  private updateActiveSubtaskRoutine(
+    goalId: string,
+    subtaskId: string,
+    update: (subtask: Subtask, routine: RoutineState) => Subtask
+  ): void {
+    this.updateGoalById(goalId, goal => ({
+      ...goal,
+      subtasks: updateSubtaskInTree(goal.subtasks, subtaskId, subtask =>
+        subtask.routine && !subtask.done ? update(subtask, subtask.routine) : subtask
+      )
+    }));
   }
 
   private persist(): void {

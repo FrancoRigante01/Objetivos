@@ -238,6 +238,7 @@ function isSubtask(value: unknown): value is Subtask {
     (value['collapsed'] === undefined || typeof value['collapsed'] === 'boolean') &&
     (value['myDayDate'] === undefined || isNullableString(value['myDayDate'])) &&
     (value['myDayDoneDate'] === undefined || isNullableString(value['myDayDoneDate'])) &&
+    (value['routine'] === undefined || value['routine'] === null || isRoutineState(value['routine'])) &&
     Array.isArray(value['subtasks']) &&
     value['subtasks'].every(isSubtask)
   );

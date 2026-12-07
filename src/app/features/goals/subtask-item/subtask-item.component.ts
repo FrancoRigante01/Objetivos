@@ -3,8 +3,9 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 
 import { GoalStore } from '../../../core/data/goal.store';
 import { notBlank } from '../../../core/forms/validators';
-import { Subtask } from '../../../core/models/goal.model';
+import { ROUTINE_TARGET_DAYS, Subtask } from '../../../core/models/goal.model';
 import { isSubtaskDone, todayIso } from '../../../core/utils/goal-progress';
+import { formatRoutineLastCounted } from '../../../core/utils/routine';
 
 const SUBTASK_MAX_LENGTH = 120;
 
@@ -24,6 +25,7 @@ export class SubtaskItemComponent {
   protected readonly done = computed(() => isSubtaskDone(this.subtask()));
   protected readonly inMyDay = computed(() => this.subtask().myDayDate === this.today);
   protected readonly editing = signal(false);
+  protected readonly routineTarget = ROUTINE_TARGET_DAYS;
 
   private readonly editInput = viewChild<ElementRef<HTMLInputElement>>('editInput');
 
@@ -67,5 +69,20 @@ export class SubtaskItemComponent {
 
   protected cancelEdit(): void {
     this.editing.set(false);
+  }
+
+  protected routineProgress(): number {
+    return Math.min(100, Math.round(((this.subtask().routine?.count ?? 0) / ROUTINE_TARGET_DAYS) * 100));
+  }
+
+  protected lastCounted(): string {
+    const lastCountedAt = this.subtask().routine?.lastCountedAt;
+    return lastCountedAt ? formatRoutineLastCounted(lastCountedAt) : 'nunca';
+  }
+
+  protected restartRoutine(): void {
+    if (window.confirm(`¿Reiniciar la racha de "${this.subtask().title}"?`)) {
+      this.store.restartSubtaskRoutine(this.goalId(), this.subtask().id);
+    }
   }
 }

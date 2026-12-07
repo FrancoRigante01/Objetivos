@@ -17,7 +17,7 @@
     <input
       type="checkbox"
       [checked]="done()"
-      [disabled]="subtask().subtasks.length > 0"
+      [disabled]="subtask().subtasks.length > 0 || !!subtask().routine"
       (change)="store.toggleSubtask(goalId(), subtask().id)"
       [attr.aria-label]="'Completar ' + subtask().title"
       class="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 disabled:opacity-50"
@@ -65,6 +65,17 @@
     </button>
     <button
       type="button"
+      (click)="store.toggleSubtaskRoutine(goalId(), subtask().id)"
+      [attr.aria-pressed]="!!subtask().routine"
+      [attr.aria-label]="(subtask().routine ? 'Quitar racha de ' : 'Convertir en racha ') + subtask().title"
+      class="shrink-0 text-xs text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
+      [class.font-medium]="!!subtask().routine"
+      [class.text-emerald-700]="!!subtask().routine"
+    >
+      Racha
+    </button>
+    <button
+      type="button"
       (click)="store.removeSubtask(goalId(), subtask().id)"
       [attr.aria-label]="'Quitar ' + subtask().title"
       class="text-xs text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400"
@@ -72,6 +83,34 @@
       Quitar
     </button>
   </div>
+
+  @if (subtask().routine; as routine) {
+    <div class="ml-6 mt-1 space-y-1 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex flex-wrap items-center gap-2">
+        @if (done()) {
+          <span class="font-medium text-emerald-700 dark:text-emerald-400">Racha completada: {{ routineTarget }} días seguidos.</span>
+        } @else {
+          <span class="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">{{ routine.count }}</span>
+          <span>de {{ routineTarget }} días de racha</span>
+          <button
+            type="button"
+            (click)="store.addSubtaskRoutineCount(goalId(), subtask().id)"
+            class="rounded-md bg-emerald-600 px-2 py-0.5 font-medium text-white hover:bg-emerald-500"
+          >
+            +1 día
+          </button>
+          <button type="button" (click)="restartRoutine()" class="hover:text-rose-600 dark:hover:text-rose-400">Reiniciar racha</button>
+        }
+      </div>
+      <div class="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+        <div class="h-full rounded-full bg-emerald-500" [style.width.%]="routineProgress()"></div>
+      </div>
+      <div class="flex flex-wrap gap-x-4">
+        <span>Mejor racha: {{ routine.bestCount }}</span>
+        <span>Última anotación: {{ lastCounted() }}</span>
+      </div>
+    </div>
+  }
 
   @if (!subtask().collapsed) {
     <div class="ml-6 mt-1 space-y-1 border-l border-slate-200 dark:border-slate-800 pl-3">

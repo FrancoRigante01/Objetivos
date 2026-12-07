@@ -14,6 +14,7 @@ export interface Subtask {
   collapsed?: boolean;
   myDayDate?: string | null;
   myDayDoneDate?: string | null;
+  routine?: RoutineState | null;
 }
 
 export interface GoalList {

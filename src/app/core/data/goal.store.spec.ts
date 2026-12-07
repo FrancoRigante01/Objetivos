@@ -223,6 +223,63 @@ describe('GoalStore', () => {
     expect(store.goals()[0].routine?.bestCount).toBe(3);
   });
 
+  it('convierte una subtarea en racha y suma días', () => {
+    const goal = store.addGoal({ listId: store.lists()[0].id, title: 'Ejercicio' });
+    store.addSubtask(goal.id, 'Estirar');
+    const subtaskId = store.goals()[0].subtasks[0].id;
+
+    store.toggleSubtaskRoutine(goal.id, subtaskId);
+    store.addSubtaskRoutineCount(goal.id, subtaskId, new Date(2026, 2, 10, 18, 0));
+    store.addSubtaskRoutineCount(goal.id, subtaskId, new Date(2026, 2, 11, 9, 0));
+
+    expect(store.goals()[0].subtasks[0].routine).toEqual({
+      count: 2,
+      bestCount: 2,
+      lastCountedAt: new Date(2026, 2, 11, 9, 0).toISOString()
+    });
+    expect(store.goals()[0].subtasks[0].done).toBe(false);
+  });
+
+  it('completa la subtarea al llegar a 90 días de racha', () => {
+    const goal = store.addGoal({ listId: store.lists()[0].id, title: 'Ejercicio' });
+    store.addSubtask(goal.id, 'Estirar');
+    const subtaskId = store.goals()[0].subtasks[0].id;
+    store.toggleSubtaskRoutine(goal.id, subtaskId);
+
+    for (let day = 0; day < 90; day++) {
+      store.addSubtaskRoutineCount(goal.id, subtaskId);
+    }
+
+    expect(store.goals()[0].subtasks[0].done).toBe(true);
+    store.addSubtaskRoutineCount(goal.id, subtaskId);
+    expect(store.goals()[0].subtasks[0].routine?.count).toBe(90);
+  });
+
+  it('reinicia la racha de una subtarea conservando la mejor marca', () => {
+    const goal = store.addGoal({ listId: store.lists()[0].id, title: 'Ejercicio' });
+    store.addSubtask(goal.id, 'Estirar');
+    const subtaskId = store.goals()[0].subtasks[0].id;
+    store.toggleSubtaskRoutine(goal.id, subtaskId);
+    store.addSubtaskRoutineCount(goal.id, subtaskId);
+    store.addSubtaskRoutineCount(goal.id, subtaskId);
+
+    store.restartSubtaskRoutine(goal.id, subtaskId);
+
+    expect(store.goals()[0].subtasks[0].routine?.count).toBe(0);
+    expect(store.goals()[0].subtasks[0].routine?.bestCount).toBe(2);
+  });
+
+  it('quita la racha de una subtarea sin perder su estado', () => {
+    const goal = store.addGoal({ listId: store.lists()[0].id, title: 'Ejercicio' });
+    store.addSubtask(goal.id, 'Estirar');
+    const subtaskId = store.goals()[0].subtasks[0].id;
+    store.toggleSubtaskRoutine(goal.id, subtaskId);
+
+    store.toggleSubtaskRoutine(goal.id, subtaskId);
+
+    expect(store.goals()[0].subtasks[0].routine).toBeNull();
+  });
+
   it('cambia el tipo de un objetivo al editarlo', () => {
     const goal = store.addGoal({ listId: store.lists()[0].id, title: 'Leer' });
 
