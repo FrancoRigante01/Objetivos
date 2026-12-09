@@ -213,7 +213,8 @@ function isReminder(value: unknown): value is Reminder {
     isString(value['title']) &&
     isString(value['remindAt']) &&
     typeof value['done'] === 'boolean' &&
-    isString(value['createdAt'])
+    isString(value['createdAt']) &&
+    (value['myDayDate'] === undefined || isNullableString(value['myDayDate']))
   );
 }
 

@@ -69,6 +69,7 @@ export interface Reminder {
   remindAt: string;
   done: boolean;
   createdAt: string;
+  myDayDate?: string | null;
 }
 
 export interface ReminderDraft {

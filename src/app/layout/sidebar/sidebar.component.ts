@@ -4,7 +4,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { GoalStore } from '../../core/data/goal.store';
 import { countPendingDayItems } from '../../core/utils/day-items';
 import { todayIso } from '../../core/utils/goal-progress';
-import { countPendingReminders } from '../../core/utils/reminders';
+import { countPendingMyDayReminders, countPendingReminders } from '../../core/utils/reminders';
 import { countSmartList, SMART_LISTS, SmartListKey } from '../../core/utils/smart-lists';
 import { DataTransferComponent } from '../../features/data-transfer/data-transfer.component';
 import { GlobalSearchComponent } from '../../features/search/global-search/global-search.component';
@@ -29,7 +29,9 @@ export class SidebarComponent {
   protected smartListCount(key: SmartListKey): number {
     const today = todayIso();
     const goalCount = countSmartList(this.store.goals(), key, today);
-    return key === 'myDay' ? goalCount + countPendingDayItems(this.store.dayItems(), today) : goalCount;
+    return key === 'myDay'
+      ? goalCount + countPendingDayItems(this.store.dayItems(), today) + countPendingMyDayReminders(this.store.reminders(), today)
+      : goalCount;
   }
 
   protected pendingCount(listId: string): number {

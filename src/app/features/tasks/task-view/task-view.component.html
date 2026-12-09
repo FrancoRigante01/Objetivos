@@ -149,7 +149,47 @@
     </section>
   }
 
-  @if (goals().length === 0 && mySubtasks().length === 0 && dayItems().length === 0 && !creating() && !creatingDayItem()) {
+  @if (myDayReminders().length > 0) {
+    <section class="mb-8">
+      <h2 class="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500">Recordatorios</h2>
+      <ul class="space-y-2">
+        @for (reminder of myDayReminders(); track reminder.id) {
+          <li class="flex items-start gap-3 rounded-xl bg-white dark:bg-slate-900 p-4 shadow-sm">
+            <input
+              type="checkbox"
+              [checked]="reminder.done"
+              (change)="store.toggleReminderDone(reminder.id)"
+              [attr.aria-label]="'Hecho: ' + reminder.title"
+              class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500"
+            />
+            <div class="min-w-0 flex-1">
+              <p class="font-medium" [class.line-through]="reminder.done" [class.text-slate-400]="reminder.done">{{ reminder.title }}</p>
+              <p
+                class="mt-0.5 text-xs text-slate-500 dark:text-slate-400"
+                [class.font-medium]="isReminderOverdue(reminder)"
+                [class.text-rose-600]="isReminderOverdue(reminder)"
+              >
+                {{ formatRemindAt(reminder.remindAt) }}
+                @if (isReminderOverdue(reminder)) {
+                  · Vencido
+                }
+              </p>
+            </div>
+            <button
+              type="button"
+              (click)="store.toggleReminderMyDay(reminder.id, today())"
+              [attr.aria-label]="'Quitar de Mi día ' + reminder.title"
+              class="shrink-0 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+            >
+              Quitar de Mi día
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (goals().length === 0 && mySubtasks().length === 0 && dayItems().length === 0 && myDayReminders().length === 0 && !creating() && !creatingDayItem()) {
     <p class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
       {{ viewGoals().length === 0 ? 'No hay objetivos en esta vista.' : 'Ningún objetivo coincide con los filtros.' }}
     </p>

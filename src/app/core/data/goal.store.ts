@@ -239,7 +239,8 @@ export class GoalStore {
       title: draft.title.trim(),
       remindAt: draft.remindAt,
       done: false,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
+      myDayDate: null
     };
     this.remindersState.update(reminders => [...reminders, reminder]);
     this.persist();
@@ -258,6 +259,17 @@ export class GoalStore {
   toggleReminderDone(id: string): void {
     this.remindersState.update(reminders =>
       reminders.map(reminder => (reminder.id === id ? { ...reminder, done: !reminder.done } : reminder))
+    );
+    this.persist();
+  }
+
+  toggleReminderMyDay(id: string, today: string = todayIso()): void {
+    this.remindersState.update(reminders =>
+      reminders.map(reminder =>
+        reminder.id === id
+          ? { ...reminder, myDayDate: reminder.myDayDate === today ? null : today }
+          : reminder
+      )
     );
     this.persist();
   }

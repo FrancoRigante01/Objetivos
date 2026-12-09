@@ -1,5 +1,12 @@
 import { Reminder } from '../models/goal.model';
-import { isReminderOverdue, localDateTimeIso, sortReminders, countPendingReminders } from './reminders';
+import {
+  countPendingMyDayReminders,
+  countPendingReminders,
+  getMyDayReminders,
+  isReminderOverdue,
+  localDateTimeIso,
+  sortReminders
+} from './reminders';
 
 function reminder(id: string, remindAt: string, done = false): Reminder {
   return { id, title: id, remindAt, done, createdAt: '2026-01-01T00:00:00.000Z' };
@@ -30,5 +37,16 @@ describe('reminders', () => {
 
   it('cuenta solo los recordatorios pendientes', () => {
     expect(countPendingReminders([reminder('a', '2026-03-10T09:00'), reminder('b', '2026-03-10T10:00', true)])).toBe(1);
+  });
+
+  it('muestra en Mi día solo los recordatorios añadidos hoy', () => {
+    const items = [
+      { ...reminder('hoy', '2026-03-10T18:00'), myDayDate: '2026-03-10' },
+      { ...reminder('ayer', '2026-03-09T18:00'), myDayDate: '2026-03-09' },
+      reminder('ninguno', '2026-03-10T09:00')
+    ];
+
+    expect(getMyDayReminders(items, '2026-03-10').map(item => item.id)).toEqual(['hoy']);
+    expect(countPendingMyDayReminders(items, '2026-03-10')).toBe(1);
   });
 });

@@ -12,6 +12,7 @@ import {
   KIND_LABELS,
   PRIORITY_LABELS,
   Priority,
+  Reminder,
   Subtask
 } from '../../../core/models/goal.model';
 import {
@@ -25,6 +26,12 @@ import {
 } from '../../../core/utils/goal-filters';
 import { getGoalProgress } from '../../../core/utils/goal-progress';
 import { countPendingDayItems, getDayItems } from '../../../core/utils/day-items';
+import {
+  countPendingMyDayReminders,
+  formatRemindAt,
+  getMyDayReminders,
+  isReminderOverdue
+} from '../../../core/utils/reminders';
 import {
   filterBySmartList,
   getMyDaySubtasks,
@@ -54,6 +61,7 @@ export class TaskViewComponent {
   private readonly injector = inject(Injector);
 
   protected readonly today = inject(ClockService).today;
+  protected readonly now = inject(ClockService).nowIso;
   protected readonly priorityLabels = PRIORITY_LABELS;
   protected readonly priorityClasses: Record<Priority, string> = {
     low: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
@@ -133,11 +141,18 @@ export class TaskViewComponent {
     this.smartList() === 'myDay' ? getDayItems(this.store.dayItems(), this.today()) : []
   );
 
+  protected readonly myDayReminders = computed<Reminder[]>(() =>
+    this.smartList() === 'myDay' ? getMyDayReminders(this.store.reminders(), this.today()) : []
+  );
+
   protected readonly pendingCount = computed(
     () =>
       this.viewGoals().filter(goal => !goal.completed).length +
       this.mySubtasks().filter(entry => !this.isDoneToday(entry.subtask)).length +
-      (this.smartList() === 'myDay' ? countPendingDayItems(this.store.dayItems(), this.today()) : 0)
+      (this.smartList() === 'myDay'
+        ? countPendingDayItems(this.store.dayItems(), this.today()) +
+          countPendingMyDayReminders(this.store.reminders(), this.today())
+        : 0)
   );
 
   protected progress(goal: Goal): number {
@@ -154,6 +169,14 @@ export class TaskViewComponent {
 
   protected isOverdue(goal: Goal): boolean {
     return !goal.completed && goal.dueDate !== null && goal.dueDate < this.today();
+  }
+
+  protected isReminderOverdue(reminder: Reminder): boolean {
+    return isReminderOverdue(reminder, this.now());
+  }
+
+  protected formatRemindAt(remindAt: string): string {
+    return formatRemindAt(remindAt);
   }
 
   protected formatDate(isoDate: string): string {

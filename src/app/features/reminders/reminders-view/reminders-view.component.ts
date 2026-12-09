@@ -3,7 +3,12 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { ClockService } from '../../../core/clock/clock.service';
 import { GoalStore } from '../../../core/data/goal.store';
 import { Reminder, ReminderDraft } from '../../../core/models/goal.model';
-import { isReminderOverdue, sortReminders, countPendingReminders } from '../../../core/utils/reminders';
+import {
+  countPendingReminders,
+  formatRemindAt,
+  isReminderOverdue,
+  sortReminders
+} from '../../../core/utils/reminders';
 import { ReminderFormComponent } from '../reminder-form/reminder-form.component';
 
 @Component({
@@ -15,6 +20,7 @@ export class RemindersViewComponent {
   protected readonly store = inject(GoalStore);
 
   protected readonly now = inject(ClockService).nowIso;
+  protected readonly today = inject(ClockService).today;
 
   protected readonly creating = signal(false);
   protected readonly editingReminderId = signal<string | null>(null);
@@ -27,12 +33,11 @@ export class RemindersViewComponent {
   }
 
   protected formatRemindAt(remindAt: string): string {
-    const [date, time] = remindAt.split('T');
-    const [year, month, day] = date.split('-').map(Number);
-    const formattedDate = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric' }).format(
-      new Date(year, month - 1, day)
-    );
-    return `${formattedDate}, ${time}`;
+    return formatRemindAt(remindAt);
+  }
+
+  protected isInMyDay(reminder: Reminder): boolean {
+    return reminder.myDayDate === this.today();
   }
 
   protected startCreate(): void {

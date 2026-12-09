@@ -9,7 +9,7 @@ Aplicación web para organizar objetivos, tareas y recordatorios personales. Est
 - **Objetivos**: título, descripción, fecha límite y prioridad (baja, media o alta).
 - **Subtareas**: árboles anidados de subtareas, con opción de colapsarlas. Se pueden marcar para Mi día.
 - **Listas propias**: crear listas y asignarles objetivos.
-- **Recordatorios**: lista de recordatorios con fecha y hora, con su propia sección. Los vencidos se marcan en la lista.
+- **Recordatorios**: lista de recordatorios con fecha y hora, con su propia sección. Los vencidos se marcan en la lista. Se pueden añadir a Mi día.
 - **Datos**: exportar e importar la información en un archivo.
 
 ## Requisitos
