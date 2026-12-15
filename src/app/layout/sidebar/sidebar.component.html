@@ -1,4 +1,4 @@
-<nav class="flex flex-col gap-6 overflow-y-auto p-4" aria-label="Navegación principal">
+<nav class="flex flex-col gap-5 overflow-y-auto p-4 md:gap-6" aria-label="Navegación principal">
   <app-global-search (navigate)="navigate.emit()" />
 
   <section>
@@ -9,10 +9,10 @@
             [routerLink]="item.path"
             routerLinkActive="bg-slate-100 dark:bg-slate-800 font-medium text-slate-900 dark:text-slate-100"
             (click)="navigate.emit()"
-            class="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+            class="flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-base text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 md:min-h-0 md:py-2 md:text-sm"
           >
             <span>{{ item.title }}</span>
-            <span class="text-xs text-slate-400 dark:text-slate-500">{{ smartListCount(item.key) }}</span>
+            <span class="shrink-0 text-sm text-slate-400 dark:text-slate-500 md:text-xs">{{ smartListCount(item.key) }}</span>
           </a>
         </li>
       }
@@ -26,10 +26,10 @@
           routerLink="/recordatorios"
           routerLinkActive="bg-slate-100 dark:bg-slate-800 font-medium text-slate-900 dark:text-slate-100"
           (click)="navigate.emit()"
-          class="flex items-center justify-between rounded-lg px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+          class="flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-base text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 md:min-h-0 md:py-2 md:text-sm"
         >
           <span>Recordatorios</span>
-          <span class="text-xs text-slate-400 dark:text-slate-500">{{ pendingReminders() }}</span>
+          <span class="shrink-0 text-sm text-slate-400 dark:text-slate-500 md:text-xs">{{ pendingReminders() }}</span>
         </a>
       </li>
     </ul>
@@ -44,10 +44,10 @@
             [routerLink]="['/listas', list.id]"
             routerLinkActive="bg-slate-100 dark:bg-slate-800 font-medium text-slate-900 dark:text-slate-100"
             (click)="navigate.emit()"
-            class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
+            class="flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-base text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 md:min-h-0 md:py-2 md:text-sm"
           >
-            <span class="truncate">{{ list.name }}</span>
-            <span class="text-xs text-slate-400 dark:text-slate-500">{{ pendingCount(list.id) }}</span>
+            <span class="min-w-0 break-words">{{ list.name }}</span>
+            <span class="shrink-0 text-sm text-slate-400 dark:text-slate-500 md:text-xs">{{ pendingCount(list.id) }}</span>
           </a>
         </li>
       }
@@ -60,7 +60,7 @@
         <button
           type="button"
           (click)="creatingList.set(true)"
-          class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
+          class="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2.5 text-base text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100 md:min-h-0 md:py-2 md:text-sm"
         >
           <span aria-hidden="true">+</span> Nueva lista
         </button>

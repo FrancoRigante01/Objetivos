@@ -5,37 +5,32 @@
   novalidate
 >
   <div>
-    <label for="reminder-title" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Título</label>
+    <label for="reminder-title" class="field-label">Título</label>
     <input
       id="reminder-title"
       type="text"
       formControlName="title"
       placeholder="¿Qué no quieres olvidar?"
-      class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+      class="field"
     />
     @if (form.controls.title.touched && form.controls.title.invalid) {
-      <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ titleError() }}</p>
+      <p class="mt-1 text-sm text-rose-600 dark:text-rose-400 sm:text-xs">{{ titleError() }}</p>
     }
   </div>
 
   <div>
-    <label for="reminder-remind-at" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Fecha y hora</label>
-    <input
-      id="reminder-remind-at"
-      type="datetime-local"
-      formControlName="remindAt"
-      class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-    />
+    <label for="reminder-remind-at" class="field-label">Fecha y hora</label>
+    <input id="reminder-remind-at" type="datetime-local" formControlName="remindAt" class="field" />
     @if (form.controls.remindAt.touched && form.controls.remindAt.invalid) {
-      <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">La fecha y hora son obligatorias.</p>
+      <p class="mt-1 text-sm text-rose-600 dark:text-rose-400 sm:text-xs">La fecha y hora son obligatorias.</p>
     }
   </div>
 
-  <div class="flex justify-end gap-2">
-    <button type="button" (click)="cancelled.emit()" class="rounded-lg px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+  <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button type="button" (click)="cancelled.emit()" class="btn btn-outline w-full sm:w-auto">
       Cancelar
     </button>
-    <button type="submit" class="rounded-lg bg-slate-900 dark:bg-slate-100 dark:text-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:hover:bg-slate-300">
+    <button type="submit" class="btn btn-primary w-full sm:w-auto">
       Guardar
     </button>
   </div>

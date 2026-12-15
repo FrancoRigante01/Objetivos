@@ -5,14 +5,14 @@
     <button
       type="button"
       (click)="exportData()"
-      class="flex-1 rounded-lg px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
+      class="btn btn-outline min-w-0 flex-1 px-2 sm:px-3"
     >
       Exportar
     </button>
     <button
       type="button"
       (click)="chooseFile()"
-      class="flex-1 rounded-lg px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100"
+      class="btn btn-outline min-w-0 flex-1 px-2 sm:px-3"
     >
       Importar
     </button>
@@ -23,7 +23,7 @@
   @if (status(); as message) {
     <p
       role="status"
-      class="px-3 text-xs"
+      class="px-3 text-sm sm:text-xs"
       [class.text-emerald-700]="message.type === 'success'"
       [class.text-rose-600]="message.type === 'error'"
     >

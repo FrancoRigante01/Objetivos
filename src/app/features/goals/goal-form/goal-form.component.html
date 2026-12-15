@@ -5,36 +5,32 @@
   novalidate
 >
   <div>
-    <label for="goal-title" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Título</label>
+    <label for="goal-title" class="field-label">Título</label>
     <input
       id="goal-title"
       type="text"
       formControlName="title"
       placeholder="¿Qué quieres lograr?"
-      class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+      class="field"
     />
     @if (form.controls.title.touched && form.controls.title.invalid) {
-      <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ titleError() }}</p>
+      <p class="mt-1 text-sm text-rose-600 dark:text-rose-400 sm:text-xs">{{ titleError() }}</p>
     }
   </div>
 
   <div>
-    <label for="goal-description" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Descripción</label>
+    <label for="goal-description" class="field-label">Descripción</label>
     <textarea
       id="goal-description"
       rows="3"
       formControlName="description"
-      class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+      class="field"
     ></textarea>
   </div>
 
   <div>
-    <label for="goal-kind" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Tipo</label>
-    <select
-      id="goal-kind"
-      formControlName="kind"
-      class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-    >
+    <label for="goal-kind" class="field-label">Tipo</label>
+    <select id="goal-kind" formControlName="kind" class="field">
       @for (option of kindOptions; track option.value) {
         <option [value]="option.value">{{ option.label }}</option>
       }
@@ -43,12 +39,8 @@
 
   <div class="grid gap-4 sm:grid-cols-3">
     <div>
-      <label for="goal-list" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Lista</label>
-      <select
-        id="goal-list"
-        formControlName="listId"
-        class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-      >
+      <label for="goal-list" class="field-label">Lista</label>
+      <select id="goal-list" formControlName="listId" class="field">
         @for (list of lists(); track list.id) {
           <option [value]="list.id">{{ list.name }}</option>
         }
@@ -57,23 +49,14 @@
 
     @if (!isRoutine()) {
       <div>
-        <label for="goal-due-date" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Fecha estimada</label>
-        <input
-          id="goal-due-date"
-          type="date"
-          formControlName="dueDate"
-          class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-        />
+        <label for="goal-due-date" class="field-label">Fecha estimada</label>
+        <input id="goal-due-date" type="date" formControlName="dueDate" class="field" />
       </div>
     }
 
     <div>
-      <label for="goal-priority" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Prioridad</label>
-      <select
-        id="goal-priority"
-        formControlName="priority"
-        class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-      >
+      <label for="goal-priority" class="field-label">Prioridad</label>
+      <select id="goal-priority" formControlName="priority" class="field">
         @for (option of priorityOptions; track option.value) {
           <option [value]="option.value">{{ option.label }}</option>
         }
@@ -81,11 +64,11 @@
     </div>
   </div>
 
-  <div class="flex justify-end gap-2">
-    <button type="button" (click)="cancelled.emit()" class="rounded-lg px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+  <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button type="button" (click)="cancelled.emit()" class="btn btn-outline w-full sm:w-auto">
       Cancelar
     </button>
-    <button type="submit" class="rounded-lg bg-slate-900 dark:bg-slate-100 dark:text-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:hover:bg-slate-300">
+    <button type="submit" class="btn btn-primary w-full sm:w-auto">
       Guardar
     </button>
   </div>

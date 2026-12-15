@@ -5,34 +5,29 @@
   novalidate
 >
   <div>
-    <label for="day-item-title" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Título</label>
+    <label for="day-item-title" class="field-label">Título</label>
     <input
       id="day-item-title"
       type="text"
       formControlName="title"
       placeholder="Reunión, cita, algo que hacer hoy…"
-      class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
+      class="field"
     />
     @if (form.controls.title.touched && form.controls.title.invalid) {
-      <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ titleError() }}</p>
+      <p class="mt-1 text-sm text-rose-600 dark:text-rose-400 sm:text-xs">{{ titleError() }}</p>
     }
   </div>
 
   <div>
-    <label for="day-item-time" class="block text-sm font-medium text-slate-700 dark:text-slate-300">Hora (opcional)</label>
-    <input
-      id="day-item-time"
-      type="time"
-      formControlName="time"
-      class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-    />
+    <label for="day-item-time" class="field-label">Hora (opcional)</label>
+    <input id="day-item-time" type="time" formControlName="time" class="field" />
   </div>
 
-  <div class="flex justify-end gap-2">
-    <button type="button" (click)="cancelled.emit()" class="rounded-lg px-3 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700">
+  <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button type="button" (click)="cancelled.emit()" class="btn btn-outline w-full sm:w-auto">
       Cancelar
     </button>
-    <button type="submit" class="rounded-lg bg-slate-900 dark:bg-slate-100 dark:text-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:hover:bg-slate-300">
+    <button type="submit" class="btn btn-primary w-full sm:w-auto">
       Guardar
     </button>
   </div>

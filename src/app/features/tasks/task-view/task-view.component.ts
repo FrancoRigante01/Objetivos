@@ -21,8 +21,7 @@ import {
   GoalFilters,
   GoalSortKey,
   GoalStatusFilter,
-  hasActiveGoalFilters,
-  SORT_LABELS
+  hasActiveGoalFilters
 } from '../../../core/utils/goal-filters';
 import { getGoalProgress } from '../../../core/utils/goal-progress';
 import { countPendingDayItems, getDayItems } from '../../../core/utils/day-items';
@@ -70,24 +69,28 @@ export class TaskViewComponent {
   };
 
   protected readonly statusOptions: { value: GoalStatusFilter; label: string }[] = [
-    { value: 'all', label: 'Todos los estados' },
+    { value: 'all', label: 'Todos' },
     { value: 'pending', label: 'Pendientes' },
     { value: 'completed', label: 'Completados' }
   ];
   protected readonly priorityOptions: { value: Priority | 'all'; label: string }[] = [
-    { value: 'all', label: 'Todas las prioridades' },
+    { value: 'all', label: 'Todas' },
     { value: 'high', label: PRIORITY_LABELS.high },
     { value: 'medium', label: PRIORITY_LABELS.medium },
     { value: 'low', label: PRIORITY_LABELS.low }
   ];
   protected readonly kindOptions: { value: GoalKind | 'all'; label: string }[] = [
-    { value: 'all', label: 'Todos los tipos' },
+    { value: 'all', label: 'Todos' },
     { value: 'one-off', label: KIND_LABELS['one-off'] },
-    { value: 'routine', label: KIND_LABELS.routine }
+    { value: 'routine', label: 'Rutina' }
   ];
-  protected readonly sortOptions: { value: GoalSortKey; label: string }[] = (
-    Object.keys(SORT_LABELS) as GoalSortKey[]
-  ).map(value => ({ value, label: SORT_LABELS[value] }));
+  protected readonly sortOptions: { value: GoalSortKey; label: string }[] = [
+    { value: 'manual', label: 'Manual' },
+    { value: 'title', label: 'Título (A-Z)' },
+    { value: 'priority', label: 'Prioridad' },
+    { value: 'dueDate', label: 'Fecha estimada' },
+    { value: 'progress', label: 'Progreso' }
+  ];
 
   protected readonly filters = signal<GoalFilters>(DEFAULT_GOAL_FILTERS);
   protected readonly filtersActive = computed(() => hasActiveGoalFilters(this.filters()));

@@ -1,55 +1,68 @@
 <button
   type="button"
   (click)="openSearch()"
-  class="flex w-full items-center justify-between rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2 text-sm text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
+  class="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-2.5 text-base text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 md:min-h-9 md:py-2 md:text-sm"
 >
   <span>Buscar</span>
-  <kbd class="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-xs text-slate-400 dark:text-slate-500">Ctrl K</kbd>
+  <kbd class="hidden rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-xs text-slate-400 dark:text-slate-500 md:inline-block">Ctrl K</kbd>
 </button>
 
 <dialog
   #dialog
   aria-label="Buscar"
-  class="w-full max-w-xl overflow-hidden rounded-xl bg-white dark:bg-slate-900 p-0 shadow-xl backdrop:bg-slate-900/30 dark:backdrop:bg-black/50"
+  class="m-auto w-[calc(100vw-2rem)] max-w-xl overflow-hidden rounded-xl bg-white dark:bg-slate-900 p-0 shadow-xl backdrop:bg-slate-900/30 dark:backdrop:bg-black/50"
   (click)="$event.target === $event.currentTarget && close()"
 >
-  <div class="border-b border-slate-200 dark:border-slate-800 p-3">
-    <input
-      #search
-      type="search"
-      role="combobox"
-      aria-label="Buscar objetivos y subtareas"
-      aria-autocomplete="list"
-      aria-controls="search-results"
-      placeholder="Buscar objetivos y subtareas..."
-      [value]="query()"
-      (input)="updateQuery(search.value)"
-      (keydown)="onInputKeydown($event)"
-      class="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-    />
+  <div class="max-h-[85dvh] overflow-y-auto">
+    <div class="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 p-3">
+      <input
+        #search
+        type="search"
+        role="combobox"
+        aria-label="Buscar objetivos y subtareas"
+        aria-autocomplete="list"
+        aria-controls="search-results"
+        placeholder="Buscar objetivos y subtareas..."
+        [value]="query()"
+        (input)="updateQuery(search.value)"
+        (keydown)="onInputKeydown($event)"
+        class="field min-w-0 flex-1"
+      />
+      <button
+        type="button"
+        (click)="close()"
+        aria-label="Cerrar búsqueda"
+        class="icon-btn sm:hidden"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" d="M6 6l12 12M18 6L6 18" />
+        </svg>
+      </button>
+    </div>
+
+    @if (query().trim() === '') {
+      <p class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Escribe para buscar en objetivos y subtareas.</p>
+    } @else if (results().length === 0) {
+      <p class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Sin resultados.</p>
+    } @else {
+      <ul #listbox id="search-results" role="listbox" class="max-h-[55dvh] overflow-y-auto p-2">
+        @for (result of results(); track $index) {
+          <li
+            role="option"
+            [attr.aria-selected]="$index === activeIndex()"
+            (click)="select(result)"
+            (mouseenter)="activeIndex.set($index)"
+            class="min-h-11 cursor-pointer rounded-lg px-3 py-2.5"
+            [class]="$index === activeIndex() ? 'bg-slate-100 dark:bg-slate-800' : ''"
+          >
+            <p class="break-words text-base font-medium sm:text-sm">{{ primaryText(result) }}</p>
+            <p class="mt-0.5 break-words text-sm text-slate-500 dark:text-slate-400 sm:text-xs">{{ secondaryText(result) }}</p>
+          </li>
+        }
+      </ul>
+    }
+
+    <p class="hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 text-xs text-slate-400 dark:text-slate-500 sm:block">↑↓ navegar · Enter abrir · Esc cerrar</p>
+    <p class="border-t border-slate-200 dark:border-slate-800 px-3 py-2 text-sm text-slate-400 dark:text-slate-500 sm:hidden">Toca un resultado para abrir</p>
   </div>
-
-  @if (query().trim() === '') {
-    <p class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Escribí para buscar en objetivos y subtareas.</p>
-  } @else if (results().length === 0) {
-    <p class="p-6 text-center text-sm text-slate-500 dark:text-slate-400">Sin resultados.</p>
-  } @else {
-    <ul #listbox id="search-results" role="listbox" class="max-h-96 overflow-y-auto p-2">
-      @for (result of results(); track $index) {
-        <li
-          role="option"
-          [attr.aria-selected]="$index === activeIndex()"
-          (click)="select(result)"
-          (mouseenter)="activeIndex.set($index)"
-          class="cursor-pointer rounded-lg px-3 py-2"
-          [class.bg-slate-100]="$index === activeIndex()"
-        >
-          <p class="truncate text-sm font-medium">{{ primaryText(result) }}</p>
-          <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ secondaryText(result) }}</p>
-        </li>
-      }
-    </ul>
-  }
-
-  <p class="border-t border-slate-200 dark:border-slate-800 px-3 py-2 text-xs text-slate-400 dark:text-slate-500">↑ ↓ navegar · Enter abrir · Esc cerrar</p>
 </dialog>

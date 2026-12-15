@@ -1,27 +1,40 @@
 <div class="text-sm">
-  <div class="flex items-center gap-2">
+  <div class="flex flex-wrap items-start gap-x-1.5 gap-y-1.5 sm:flex-nowrap sm:items-center sm:gap-x-2">
     @if (subtask().subtasks.length > 0) {
       <button
         type="button"
         (click)="store.toggleSubtaskCollapsed(goalId(), subtask().id)"
         [attr.aria-label]="(subtask().collapsed ? 'Expandir ' : 'Contraer ') + subtask().title"
         [attr.aria-expanded]="!subtask().collapsed"
-        class="flex h-4 w-4 shrink-0 items-center justify-center text-xs text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
+        class="-ml-2.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-emerald-500 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 sm:-ml-1 sm:h-8 sm:w-8"
       >
-        {{ subtask().collapsed ? '▸' : '▾' }}
+        <svg
+          class="h-4 w-4 transition-transform"
+          [class.rotate-90]="!subtask().collapsed"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6" />
+        </svg>
       </button>
     } @else {
-      <span class="h-4 w-4 shrink-0" aria-hidden="true"></span>
+      <span class="hidden h-8 w-8 shrink-0 sm:block" aria-hidden="true"></span>
     }
 
-    <input
-      type="checkbox"
-      [checked]="done()"
-      [disabled]="subtask().subtasks.length > 0 || !!subtask().routine"
-      (change)="store.toggleSubtask(goalId(), subtask().id)"
-      [attr.aria-label]="'Completar ' + subtask().title"
-      class="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 disabled:opacity-50"
-    />
+    <label class="-ml-1 flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg sm:ml-0 sm:h-8 sm:w-8">
+      <input
+        type="checkbox"
+        [checked]="done()"
+        [disabled]="subtask().subtasks.length > 0 || !!subtask().routine"
+        (change)="store.toggleSubtask(goalId(), subtask().id)"
+        [attr.aria-label]="'Completar ' + subtask().title"
+        class="h-6 w-6 rounded border-slate-300 dark:border-slate-700 text-emerald-600 focus:ring-emerald-500 disabled:opacity-50 sm:h-4 sm:w-4"
+      />
+    </label>
+
     @if (editing()) {
       <form [formGroup]="editForm" (ngSubmit)="saveEdit()" class="min-w-0 flex-1">
         <input
@@ -31,81 +44,78 @@
           (keydown.escape)="cancelEdit()"
           (blur)="saveEdit()"
           [attr.aria-label]="'Editar ' + subtask().title"
-          class="w-full border-b border-slate-300 dark:border-slate-600 bg-transparent px-0 py-0.5 text-sm focus:outline-none"
+          class="w-full rounded-lg border border-slate-300 bg-transparent px-2.5 py-2 text-base focus:border-emerald-500 focus:outline-none dark:border-slate-700 sm:px-1.5 sm:py-1 sm:text-sm"
         />
       </form>
     } @else {
       <span
-        class="min-w-0 flex-1 truncate"
+        class="min-w-0 flex-1 break-words py-2.5 text-base leading-6 sm:basis-auto sm:py-0 sm:text-sm sm:leading-normal"
         [class.line-through]="done()"
         [class.text-slate-400]="done()"
         (dblclick)="startEdit()"
       >
         {{ subtask().title }}
       </span>
-      <button
-        type="button"
-        (click)="startEdit()"
-        [attr.aria-label]="'Editar ' + subtask().title"
-        class="shrink-0 text-xs text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
-      >
-        Editar
-      </button>
+      <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap sm:gap-1">
+        <button type="button" (click)="startEdit()" [attr.aria-label]="'Editar ' + subtask().title" class="chip">
+          Editar
+        </button>
+        <button
+          type="button"
+          (click)="store.toggleSubtaskMyDay(goalId(), subtask().id)"
+          [attr.aria-pressed]="inMyDay()"
+          [attr.aria-label]="(inMyDay() ? 'Quitar de Mi día ' : 'Añadir a Mi día ') + subtask().title"
+          class="chip"
+          [class]="inMyDay() ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-950' : ''"
+        >
+          Mi día
+        </button>
+        <button
+          type="button"
+          (click)="store.toggleSubtaskRoutine(goalId(), subtask().id)"
+          [attr.aria-pressed]="!!subtask().routine"
+          [attr.aria-label]="(subtask().routine ? 'Quitar racha de ' : 'Convertir en racha ') + subtask().title"
+          class="chip"
+          [class]="subtask().routine ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-950' : ''"
+        >
+          Racha
+        </button>
+        <button
+          type="button"
+          (click)="store.removeSubtask(goalId(), subtask().id)"
+          [attr.aria-label]="'Quitar ' + subtask().title"
+          class="chip text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+        >
+          Quitar
+        </button>
+      </div>
     }
-    <button
-      type="button"
-      (click)="store.toggleSubtaskMyDay(goalId(), subtask().id)"
-      [attr.aria-pressed]="inMyDay()"
-      [attr.aria-label]="(inMyDay() ? 'Quitar de Mi día ' : 'Añadir a Mi día ') + subtask().title"
-      class="shrink-0 text-xs text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
-      [class.font-medium]="inMyDay()"
-      [class.text-emerald-700]="inMyDay()"
-    >
-      Mi día
-    </button>
-    <button
-      type="button"
-      (click)="store.toggleSubtaskRoutine(goalId(), subtask().id)"
-      [attr.aria-pressed]="!!subtask().routine"
-      [attr.aria-label]="(subtask().routine ? 'Quitar racha de ' : 'Convertir en racha ') + subtask().title"
-      class="shrink-0 text-xs text-slate-400 dark:text-slate-500 hover:text-slate-900 dark:hover:text-slate-100"
-      [class.font-medium]="!!subtask().routine"
-      [class.text-emerald-700]="!!subtask().routine"
-    >
-      Racha
-    </button>
-    <button
-      type="button"
-      (click)="store.removeSubtask(goalId(), subtask().id)"
-      [attr.aria-label]="'Quitar ' + subtask().title"
-      class="text-xs text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400"
-    >
-      Quitar
-    </button>
   </div>
 
   @if (subtask().routine; as routine) {
-    <div class="ml-6 mt-1 space-y-1 text-xs text-slate-500 dark:text-slate-400">
+    <div class="ml-0 mt-1.5 space-y-1.5 text-sm text-slate-500 dark:text-slate-400 sm:ml-6 sm:text-xs">
       <div class="flex flex-wrap items-center gap-2">
         @if (done()) {
           <span class="font-medium text-emerald-700 dark:text-emerald-400">Racha completada: {{ routineTarget }} días seguidos.</span>
         } @else {
-          <span class="text-sm font-semibold tabular-nums text-slate-900 dark:text-slate-100">{{ routine.count }}</span>
+          <span class="text-base font-semibold tabular-nums text-slate-900 dark:text-slate-100 sm:text-sm">{{ routine.count }}</span>
           <span>de {{ routineTarget }} días de racha</span>
           <button
             type="button"
             (click)="store.addSubtaskRoutineCount(goalId(), subtask().id)"
-            class="rounded-md bg-emerald-600 px-2 py-0.5 font-medium text-white hover:bg-emerald-500"
+            class="btn btn-success"
           >
             +1 día
           </button>
-          <button type="button" (click)="restartRoutine()" class="hover:text-rose-600 dark:hover:text-rose-400">Reiniciar racha</button>
+          <button type="button" (click)="restartRoutine()" class="chip hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 dark:hover:text-rose-400">
+            Reiniciar racha
+          </button>
         }
       </div>
-      <div class="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+      <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800 sm:h-1">
         <div class="h-full rounded-full bg-emerald-500" [style.width.%]="routineProgress()"></div>
       </div>
-      <div class="flex flex-wrap gap-x-4">
+      <div class="flex flex-wrap gap-x-4 gap-y-0.5">
         <span>Mejor racha: {{ routine.bestCount }}</span>
         <span>Última anotación: {{ lastCounted() }}</span>
       </div>
@@ -113,7 +123,7 @@
   }
 
   @if (!subtask().collapsed) {
-    <div class="ml-6 mt-1 space-y-1 border-l border-slate-200 dark:border-slate-800 pl-3">
+    <div class="ml-2 mt-2 space-y-2 border-l border-slate-200 dark:border-slate-800 pl-2.5 sm:ml-6 sm:space-y-1 sm:pl-3">
       @for (child of subtask().subtasks; track child.id) {
         <app-subtask-item [goalId]="goalId()" [subtask]="child" />
       }
@@ -124,7 +134,7 @@
           formControlName="title"
           placeholder="Añadir subtarea"
           [attr.aria-label]="'Nueva subtarea en ' + subtask().title"
-          class="w-full border-b border-transparent bg-transparent px-0 py-1 text-sm placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-slate-300 dark:focus:border-slate-600 focus:outline-none"
+          class="w-full rounded-lg border border-dashed border-slate-300 bg-transparent px-3 py-2.5 text-base placeholder:text-slate-400 focus:border-solid focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:placeholder:text-slate-500 sm:px-2.5 sm:py-2 sm:text-sm"
         />
       </form>
     </div>
