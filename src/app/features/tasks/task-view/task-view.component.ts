@@ -2,6 +2,7 @@ import { Component, Injector, afterNextRender, computed, effect, inject, input, 
 import { Router } from '@angular/router';
 
 import { ClockService } from '../../../core/clock/clock.service';
+import { DayReviewService } from '../../../core/data/day-review.service';
 import { GoalStore } from '../../../core/data/goal.store';
 import {
   DayItem,
@@ -25,6 +26,7 @@ import {
 } from '../../../core/utils/goal-filters';
 import { getGoalProgress } from '../../../core/utils/goal-progress';
 import { countPendingDayItems, getDayItems } from '../../../core/utils/day-items';
+import { DayReview, getDayReview, previousDayIso } from '../../../core/utils/day-review';
 import {
   countPendingMyDayReminders,
   formatRemindAt,
@@ -52,6 +54,7 @@ import { ListNameFormComponent } from '../../lists/list-name-form/list-name-form
 export class TaskViewComponent {
   protected readonly store = inject(GoalStore);
   private readonly router = inject(Router);
+  private readonly dayReviewService = inject(DayReviewService);
 
   readonly smartList = input<SmartListKey>();
   readonly listId = input<string>();
@@ -148,6 +151,28 @@ export class TaskViewComponent {
     this.smartList() === 'myDay' ? getMyDayReminders(this.store.reminders(), this.today()) : []
   );
 
+  protected readonly previousDay = computed(() => previousDayIso(this.today()));
+
+  protected readonly dayReview = computed<DayReview | null>(() =>
+    this.smartList() === 'myDay'
+      ? getDayReview(
+          this.store.goals(),
+          this.store.reminders(),
+          this.store.dayItems(),
+          this.previousDay()
+        )
+      : null
+  );
+
+  protected readonly showDayReview = computed(() => {
+    const review = this.dayReview();
+    return (
+      review !== null &&
+      review.pendingCount > 0 &&
+      this.dayReviewService.dismissedDate() !== review.date
+    );
+  });
+
   protected readonly pendingCount = computed(
     () =>
       this.viewGoals().filter(goal => !goal.completed).length +
@@ -187,6 +212,13 @@ export class TaskViewComponent {
     return new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric' }).format(
       new Date(year, month - 1, day)
     );
+  }
+
+  protected dismissDayReview(): void {
+    const review = this.dayReview();
+    if (review) {
+      this.dayReviewService.dismiss(review.date);
+    }
   }
 
   protected setFilter<K extends keyof GoalFilters>(key: K, value: GoalFilters[K]): void {

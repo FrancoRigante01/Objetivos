@@ -6,6 +6,7 @@ Aplicación web para organizar objetivos, tareas y recordatorios personales. Est
 
 - **Listas inteligentes**: Mi día, Importantes, Planificadas y Completadas, con contador de pendientes en la barra lateral.
 - **Agenda de Mi día**: eventos, reuniones o cualquier cosa que no sea un objetivo, con hora opcional. Solo aparecen en el día en que se crearon.
+- **Cierre del día**: al cambiar el día, Mi día muestra una última vez las tareas que quedaron pendientes el día anterior. Se puede cerrar y no vuelve a aparecer para esa fecha.
 - **Objetivos**: título, descripción, fecha límite y prioridad (baja, media o alta).
 - **Subtareas**: árboles anidados de subtareas, con opción de colapsarlas. Se pueden marcar para Mi día.
 - **Listas propias**: crear listas y asignarles objetivos.

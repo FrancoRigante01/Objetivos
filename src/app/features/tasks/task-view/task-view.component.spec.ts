@@ -1,8 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { DAY_REVIEW_STORAGE_KEY, DayReviewService } from '../../../core/data/day-review.service';
 import { GoalRepository } from '../../../core/data/goal.repository';
 import { GoalStore } from '../../../core/data/goal.store';
+import { previousDayIso } from '../../../core/utils/day-review';
 import { todayIso } from '../../../core/utils/goal-progress';
 import { InMemoryGoalRepository } from '../../../testing/in-memory-goal.repository';
 import { TaskViewComponent } from './task-view.component';
@@ -13,6 +15,7 @@ describe('TaskViewComponent', () => {
   let element: HTMLElement;
 
   beforeEach(() => {
+    localStorage.clear();
     repository = new InMemoryGoalRepository();
     repository.data.lists = [
       { id: 'l1', name: 'Personal', createdAt: '2026-01-01T00:00:00.000Z' },
@@ -200,6 +203,81 @@ describe('TaskViewComponent', () => {
     expect(element.textContent).toContain('Redactar propuesta');
     expect(element.textContent).toContain('Del trabajo');
     expect(fixture.componentInstance['pendingCount']()).toBe(2);
+  });
+
+  it('muestra el cierre del día con lo que quedó pendiente ayer en "Mi día"', () => {
+    const yesterday = previousDayIso(todayIso());
+    const store = TestBed.inject(GoalStore);
+    store.addGoal({ listId: 'l1', title: 'Quedó pendiente ayer' });
+    const pendingYesterday = store.goals().find(goal => goal.title === 'Quedó pendiente ayer');
+    if (pendingYesterday) {
+      store.toggleMyDay(pendingYesterday.id, yesterday);
+    }
+    store.addDayItem({ title: 'Evento de ayer', time: '09:00' }, yesterday);
+
+    fixture.componentRef.setInput('smartList', 'myDay');
+    fixture.detectChanges();
+
+    expect(element.textContent).toContain('Cierre del día');
+    expect(element.textContent).toContain('Quedaron 2 tareas pendientes');
+    expect(element.textContent).toContain('Quedó pendiente ayer');
+    expect(element.textContent).toContain('Evento de ayer');
+  });
+
+  it('oculta el cierre del día después de cerrarlo y recuerda el cierre por fecha', () => {
+    const yesterday = previousDayIso(todayIso());
+    const store = TestBed.inject(GoalStore);
+    store.addGoal({ listId: 'l1', title: 'Pendiente de ayer' });
+    const goal = store.goals().find(item => item.title === 'Pendiente de ayer');
+    if (goal) {
+      store.toggleMyDay(goal.id, yesterday);
+    }
+
+    fixture.componentRef.setInput('smartList', 'myDay');
+    fixture.detectChanges();
+    findButton('Entendido')?.click();
+    fixture.detectChanges();
+
+    expect(element.textContent).not.toContain('Cierre del día');
+    expect(localStorage.getItem(DAY_REVIEW_STORAGE_KEY)).toBe(yesterday);
+  });
+
+  it('no muestra el cierre del día si no hubo pendientes ayer', () => {
+    fixture.componentRef.setInput('smartList', 'myDay');
+    fixture.detectChanges();
+
+    expect(element.textContent).not.toContain('Cierre del día');
+  });
+
+  it('no muestra el cierre del día en listas que no son "Mi día"', () => {
+    const yesterday = previousDayIso(todayIso());
+    const store = TestBed.inject(GoalStore);
+    store.addGoal({ listId: 'l1', title: 'Pendiente de ayer' });
+    const goal = store.goals().find(item => item.title === 'Pendiente de ayer');
+    if (goal) {
+      store.toggleMyDay(goal.id, yesterday);
+    }
+
+    fixture.componentRef.setInput('listId', 'l1');
+    fixture.detectChanges();
+
+    expect(element.textContent).not.toContain('Cierre del día');
+  });
+
+  it('mantiene el cierre del día cerrado al recargar la vista', () => {
+    const yesterday = previousDayIso(todayIso());
+    const store = TestBed.inject(GoalStore);
+    store.addGoal({ listId: 'l1', title: 'Pendiente de ayer' });
+    const goal = store.goals().find(item => item.title === 'Pendiente de ayer');
+    if (goal) {
+      store.toggleMyDay(goal.id, yesterday);
+    }
+
+    TestBed.inject(DayReviewService).dismiss(yesterday);
+    fixture.componentRef.setInput('smartList', 'myDay');
+    fixture.detectChanges();
+
+    expect(element.textContent).not.toContain('Cierre del día');
   });
 
   it('muestra la rama completa de una subtarea anidada en "Mi día"', () => {

@@ -43,6 +43,107 @@
     </div>
   </header>
 
+  @if (showDayReview()) {
+    @if (dayReview(); as review) {
+      <section
+        class="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/60 dark:bg-amber-950/30 sm:p-5"
+        aria-labelledby="day-review-title"
+      >
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+              Última visualización
+            </p>
+            <h2 id="day-review-title" class="mt-1 text-lg font-semibold">Cierre del día</h2>
+            <p class="mt-1 text-sm text-amber-800 dark:text-amber-200">
+              @if (review.pendingCount === 1) {
+                Quedó 1 tarea pendiente el {{ formatDate(review.date) }} en Mi día.
+              } @else {
+                Quedaron {{ review.pendingCount }} tareas pendientes el {{ formatDate(review.date) }} en Mi día.
+              }
+            </p>
+          </div>
+          <button type="button" (click)="dismissDayReview()" class="btn btn-outline shrink-0">
+            Entendido
+          </button>
+        </div>
+
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          @if (review.goals.length > 0) {
+            <div>
+              <h3 class="text-sm font-semibold">Objetivos</h3>
+              <ul class="mt-2 space-y-1.5 text-sm">
+                @for (goal of review.goals; track goal.id) {
+                  <li class="flex gap-2">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
+                    <span class="break-words">{{ goal.title }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (review.subtasks.length > 0) {
+            <div>
+              <h3 class="text-sm font-semibold">Subtareas</h3>
+              <ul class="mt-2 space-y-1.5 text-sm">
+                @for (entry of review.subtasks; track entry.subtask.id) {
+                  <li class="flex gap-2">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
+                    <span class="min-w-0">
+                      <span class="break-words">{{ entry.subtask.title }}</span>
+                      <span class="block text-xs text-amber-700 dark:text-amber-300">
+                        {{ entry.path.join(' › ') }}
+                      </span>
+                    </span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (review.dayItems.length > 0) {
+            <div>
+              <h3 class="text-sm font-semibold">Agenda</h3>
+              <ul class="mt-2 space-y-1.5 text-sm">
+                @for (item of review.dayItems; track item.id) {
+                  <li class="flex gap-2">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
+                    <span class="break-words">
+                      {{ item.title }}
+                      @if (item.time) {
+                        <span class="text-xs text-amber-700 dark:text-amber-300">· {{ item.time }}</span>
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (review.reminders.length > 0) {
+            <div>
+              <h3 class="text-sm font-semibold">Recordatorios</h3>
+              <ul class="mt-2 space-y-1.5 text-sm">
+                @for (reminder of review.reminders; track reminder.id) {
+                  <li class="flex gap-2">
+                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
+                    <span class="min-w-0">
+                      <span class="break-words">{{ reminder.title }}</span>
+                      <span class="block text-xs text-amber-700 dark:text-amber-300">
+                        {{ formatRemindAt(reminder.remindAt) }}
+                      </span>
+                    </span>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  }
+
   @if (viewGoals().length > 0) {
     <div class="mb-5 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end">
       <div class="min-w-0">
