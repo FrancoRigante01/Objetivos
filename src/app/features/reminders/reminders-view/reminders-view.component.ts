@@ -32,7 +32,7 @@ export class RemindersViewComponent {
     return isReminderOverdue(reminder, this.now());
   }
 
-  protected formatRemindAt(remindAt: string): string {
+  protected formatRemindAt(remindAt: string | null): string {
     return formatRemindAt(remindAt);
   }
 

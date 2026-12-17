@@ -66,7 +66,7 @@ export interface GoalDraft {
 export interface Reminder {
   id: string;
   title: string;
-  remindAt: string;
+  remindAt: string | null;
   done: boolean;
   createdAt: string;
   myDayDate?: string | null;
@@ -74,7 +74,7 @@ export interface Reminder {
 
 export interface ReminderDraft {
   title: string;
-  remindAt: string;
+  remindAt?: string | null;
 }
 
 export interface DayItem {

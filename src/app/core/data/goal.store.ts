@@ -237,7 +237,7 @@ export class GoalStore {
     const reminder: Reminder = {
       id: crypto.randomUUID(),
       title: draft.title.trim(),
-      remindAt: draft.remindAt,
+      remindAt: draft.remindAt || null,
       done: false,
       createdAt: new Date().toISOString(),
       myDayDate: null
@@ -250,7 +250,9 @@ export class GoalStore {
   updateReminder(id: string, draft: ReminderDraft): void {
     this.remindersState.update(reminders =>
       reminders.map(reminder =>
-        reminder.id === id ? { ...reminder, title: draft.title.trim(), remindAt: draft.remindAt } : reminder
+        reminder.id === id
+          ? { ...reminder, title: draft.title.trim(), remindAt: draft.remindAt || null }
+          : reminder
       )
     );
     this.persist();

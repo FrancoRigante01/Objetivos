@@ -342,6 +342,16 @@ describe('GoalStore', () => {
     expect(repository.data.reminders).toEqual([]);
   });
 
+  it('crea recordatorios sin fecha y hora', () => {
+    const reminder = store.addReminder({ title: 'Llamar al banco', remindAt: null });
+
+    expect(reminder.remindAt).toBeNull();
+    expect(repository.data.reminders[0].remindAt).toBeNull();
+
+    store.updateReminder(reminder.id, { title: 'Llamar al banco', remindAt: '' });
+    expect(store.reminders()[0].remindAt).toBeNull();
+  });
+
   it('elimina los recordatorios al reemplazar los datos sin ellos', () => {
     store.addReminder({ title: 'Antiguo', remindAt: '2026-03-10T18:00' });
 

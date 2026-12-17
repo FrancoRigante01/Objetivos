@@ -2,13 +2,14 @@ import { Reminder } from '../models/goal.model';
 import {
   countPendingMyDayReminders,
   countPendingReminders,
+  formatRemindAt,
   getMyDayReminders,
   isReminderOverdue,
   localDateTimeIso,
   sortReminders
 } from './reminders';
 
-function reminder(id: string, remindAt: string, done = false): Reminder {
+function reminder(id: string, remindAt: string | null, done = false): Reminder {
   return { id, title: id, remindAt, done, createdAt: '2026-01-01T00:00:00.000Z' };
 }
 
@@ -23,16 +24,23 @@ describe('reminders', () => {
     expect(isReminderOverdue(reminder('a', '2026-03-10T11:59'), now)).toBe(true);
     expect(isReminderOverdue(reminder('b', '2026-03-10T12:01'), now)).toBe(false);
     expect(isReminderOverdue(reminder('c', '2026-03-10T11:59', true), now)).toBe(false);
+    expect(isReminderOverdue(reminder('sin-fecha', null), now)).toBe(false);
   });
 
-  it('ordena pendientes por fecha y deja los hechos al final', () => {
+  it('ordena pendientes por fecha, deja los que no tienen fecha al final y luego los hechos', () => {
     const sorted = sortReminders([
       reminder('tarde', '2026-03-12T10:00'),
       reminder('hecho', '2026-03-01T10:00', true),
+      reminder('sin-fecha', null),
       reminder('pronto', '2026-03-10T09:00')
     ]);
 
-    expect(sorted.map(item => item.id)).toEqual(['pronto', 'tarde', 'hecho']);
+    expect(sorted.map(item => item.id)).toEqual(['pronto', 'tarde', 'sin-fecha', 'hecho']);
+  });
+
+  it('muestra "Sin fecha" cuando el recordatorio no tiene fecha y hora', () => {
+    expect(formatRemindAt(null)).toBe('Sin fecha');
+    expect(formatRemindAt('')).toBe('Sin fecha');
   });
 
   it('cuenta solo los recordatorios pendientes', () => {

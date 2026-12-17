@@ -8,13 +8,22 @@ export function localDateTimeIso(now: Date = new Date()): string {
 }
 
 export function isReminderOverdue(reminder: Reminder, now: string): boolean {
-  return !reminder.done && reminder.remindAt < now;
+  return !reminder.done && reminder.remindAt !== null && reminder.remindAt < now;
 }
 
 export function sortReminders(reminders: Reminder[]): Reminder[] {
   return [...reminders].sort((a, b) => {
     if (a.done !== b.done) {
       return a.done ? 1 : -1;
+    }
+    if (a.remindAt === b.remindAt) {
+      return 0;
+    }
+    if (a.remindAt === null) {
+      return 1;
+    }
+    if (b.remindAt === null) {
+      return -1;
     }
     return a.remindAt.localeCompare(b.remindAt);
   });
@@ -32,7 +41,10 @@ export function countPendingMyDayReminders(reminders: Reminder[], today: string)
   return countPendingReminders(getMyDayReminders(reminders, today));
 }
 
-export function formatRemindAt(remindAt: string): string {
+export function formatRemindAt(remindAt: string | null): string {
+  if (!remindAt) {
+    return 'Sin fecha';
+  }
   const [date, time] = remindAt.split('T');
   const [year, month, day] = date.split('-').map(Number);
   const formattedDate = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', year: 'numeric' }).format(

@@ -22,7 +22,7 @@ export class ReminderFormComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required, notBlank, Validators.maxLength(TITLE_MAX_LENGTH)]
     }),
-    remindAt: new FormControl('', { nonNullable: true, validators: [Validators.required] })
+    remindAt: new FormControl('', { nonNullable: true })
   });
 
   ngOnInit(): void {
@@ -45,6 +45,9 @@ export class ReminderFormComponent implements OnInit {
       return;
     }
     const value = this.form.getRawValue();
-    this.submitted.emit({ title: value.title.trim(), remindAt: value.remindAt });
+    this.submitted.emit({
+      title: value.title.trim(),
+      remindAt: value.remindAt.trim() === '' ? null : value.remindAt
+    });
   }
 }

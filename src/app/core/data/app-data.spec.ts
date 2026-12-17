@@ -48,6 +48,18 @@ describe('app-data', () => {
     expect(parseAppData(serializeAppData(DATA))).toEqual(DATA);
   });
 
+  it('recupera recordatorios con y sin fecha y hora', () => {
+    const withReminders = {
+      ...DATA,
+      reminders: [
+        ...DATA.reminders,
+        { id: 'r2', title: 'Llamar al banco', remindAt: null, done: false, createdAt: '2026-01-01T00:00:00.000Z' }
+      ]
+    };
+
+    expect(parseAppData(serializeAppData(withReminders))).toEqual(withReminders);
+  });
+
   it('recupera los elementos de "Mi día" con y sin hora', () => {
     const withItems = {
       ...DATA,
